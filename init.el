@@ -16,12 +16,13 @@
 
 (setq-default truncate-lines t)
 
-;;; C/C++ Tree-sitter
+;;; Tree-sitter
 (when (treesit-available-p)
   (require 'treesit)
   ;; Emacs 30 checks both grammars when loading c-ts-mode.
-  (dolist (source '((cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")
-                    (c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")))
+  (dolist (source '((c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")
+                    (cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")
+                    (c-sharp "https://github.com/tree-sitter/tree-sitter-c-sharp" "v0.24.0")))
     (let ((language (car source)))
       (add-to-list 'treesit-language-source-alist source)
       (unless (treesit-language-available-p language)
@@ -31,10 +32,14 @@
     ;; Keep CC Mode's file detection and use Tree-sitter only for C++.
     (add-to-list 'major-mode-remap-alist '(c-mode . nil))
     (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . nil))
-    (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))))
+    (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode)))
 
-;;; C++ language server
+  (when (treesit-language-available-p 'c-sharp)
+    (add-to-list 'major-mode-remap-alist '(csharp-mode . csharp-ts-mode))))
+
+;;; Language servers
 (add-hook 'c++-ts-mode-hook #'eglot-ensure)
+(add-hook 'csharp-ts-mode-hook #'eglot-ensure)
 
 ;;; Indentation
 (setq-default tab-width 4
@@ -80,14 +85,18 @@
   (keymap-set c++-ts-mode-map "C-h" #'my/indent-delete-backward)
   (keymap-set c++-ts-mode-map "C-M-i" #'company-complete))
 
+(with-eval-after-load 'csharp-mode
+  (keymap-set csharp-ts-mode-map "C-M-i" #'company-complete))
+
 ;;; Customize
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror 'nomessage)
 
-;;; C++ completion
+;;; Completion
 (use-package company
   :ensure t
-  :hook (c++-ts-mode . company-mode)
+  :hook ((c++-ts-mode . company-mode)
+         (csharp-ts-mode . company-mode))
   :config
   (keymap-unset company-active-map "C-h"))
 
