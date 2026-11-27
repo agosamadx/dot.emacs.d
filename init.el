@@ -72,8 +72,6 @@
 (keymap-global-set "C-a" #'my/beginning-of-indented-line)
 (keymap-global-set "C-h" #'backward-delete-char)
 (keymap-global-set "C-x C-b" #'electric-buffer-list)
-(keymap-global-set "<remap> <undo>" #'undo-only)
-(keymap-global-set "C-M-/" #'undo-redo)
 
 (with-eval-after-load 'cc-mode
   (keymap-set c-mode-base-map "C-f" #'my/indent-forward-char)
@@ -94,6 +92,17 @@
 ;;; Customize
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror 'nomessage)
+
+;;; Undo and redo
+(use-package undo-tree
+  :ensure t
+  :custom
+  (undo-tree-enable-undo-in-region nil)
+  (undo-tree-auto-save-history nil)
+  :config
+  (keymap-set undo-tree-map "C-x u" #'undo-tree-undo)
+  (keymap-set undo-tree-map "C-M-/" #'undo-tree-redo)
+  (global-undo-tree-mode 1))
 
 ;;; Completion
 (use-package company
