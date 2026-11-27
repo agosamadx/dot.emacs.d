@@ -31,6 +31,9 @@
     (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . nil))
     (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))))
 
+;;; C++ language server
+(add-hook 'c++-ts-mode-hook #'eglot-ensure)
+
 ;;; Indentation
 (setq-default tab-width 4
               indent-tabs-mode nil)
