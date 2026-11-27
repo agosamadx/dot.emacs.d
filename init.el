@@ -5,6 +5,8 @@
       make-backup-files nil
       auto-save-default nil)
 
+(setq kill-whole-line t)
+
 ;;; Frame and line display
 (when (display-graphic-p)
   (setf (alist-get 'width default-frame-alist) 180
@@ -75,10 +77,18 @@
   (keymap-set c++-ts-mode-map "C-f" #'my/indent-forward-char)
   (keymap-set c++-ts-mode-map "C-b" #'my/indent-backward-char)
   (keymap-set c++-ts-mode-map "C-d" #'my/indent-delete-forward)
-  (keymap-set c++-ts-mode-map "C-h" #'my/indent-delete-backward))
+  (keymap-set c++-ts-mode-map "C-h" #'my/indent-delete-backward)
+  (keymap-set c++-ts-mode-map "C-M-i" #'company-complete))
 
 ;;; Customize
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror 'nomessage)
+
+;;; C++ completion
+(use-package company
+  :ensure t
+  :hook (c++-ts-mode . company-mode)
+  :config
+  (keymap-unset company-active-map "C-h"))
 
 ;;; init.el ends here
