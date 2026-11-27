@@ -1,0 +1,15 @@
+/old/
+/custom.el
+/.cache/
+/.lsp-session-v1
+/auto-save-list/
+/eln-cache/
+/elpa/
+/eshell/
+/history
+/tree-sitter/
+
+*.elc
+*~
+\#*\#
+.\#*
