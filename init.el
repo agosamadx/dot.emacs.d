@@ -51,7 +51,6 @@
 
 ;;; key bindings
 (load-file (locate-user-emacs-file "func.el"))
-
 (keymap-global-set "C-a" #'my/beginning-of-indented-line)
 (keymap-global-set "C-h" #'backward-delete-char)
 (keymap-global-set "C-x C-b" #'electric-buffer-list)
