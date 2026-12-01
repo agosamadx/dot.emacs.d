@@ -1,11 +1,18 @@
 ;;; init.el --- Emacs configuration -*- lexical-binding: t; -*-
 
-;;; Startup and file saving
-(setq inhibit-startup-screen t
-      make-backup-files nil
-      auto-save-default nil)
-
+;;; Settings
+(setq inhibit-startup-screen t)
+(setq make-backup-files nil)
+(setq auto-save-default nil)
 (setq kill-whole-line t)
+
+(setq-default truncate-lines t)
+(setq-default tab-width 4)
+(setq-default indent-tabs-mode nil)
+
+;;; Customize
+(setq custom-file (locate-user-emacs-file "custom.el"))
+(load custom-file 'noerror 'nomessage)
 
 ;;; Frame and line display
 (when (display-graphic-p)
@@ -14,37 +21,9 @@
         (alist-get 'tool-bar-lines default-frame-alist) 0
         (alist-get 'vertical-scroll-bars default-frame-alist) nil))
 
-(setq-default truncate-lines t)
-
-;;; Tree-sitter
-(when (treesit-available-p)
-  (require 'treesit)
-  ;; Emacs 30 checks both grammars when loading c-ts-mode.
-  (dolist (source '((c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")
-                    (cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")
-                    (c-sharp "https://github.com/tree-sitter/tree-sitter-c-sharp" "v0.24.0")))
-    (let ((language (car source)))
-      (add-to-list 'treesit-language-source-alist source)
-      (unless (treesit-language-available-p language)
-        (treesit-install-language-grammar language))))
-
-  (when (treesit-language-available-p 'cpp)
-    ;; Keep CC Mode's file detection and use Tree-sitter only for C++.
-    (add-to-list 'major-mode-remap-alist '(c-mode . nil))
-    (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . nil))
-    (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode)))
-
-  (when (treesit-language-available-p 'c-sharp)
-    (add-to-list 'major-mode-remap-alist '(csharp-mode . csharp-ts-mode))))
-
 ;;; Language servers
 (add-hook 'c++-ts-mode-hook #'eglot-ensure)
 (add-hook 'csharp-ts-mode-hook #'eglot-ensure)
-
-;;; Indentation
-(setq-default tab-width 4
-              indent-tabs-mode nil)
-(add-hook 'c++-ts-mode-hook (lambda () (setq-local c-ts-mode-indent-offset 4)))
 
 ;;; Whitespace display
 (require 'whitespace)
@@ -73,26 +52,6 @@
 (keymap-global-set "C-h" #'backward-delete-char)
 (keymap-global-set "C-x C-b" #'electric-buffer-list)
 
-(with-eval-after-load 'cc-mode
-  (keymap-set c-mode-base-map "C-f" #'my/indent-forward-char)
-  (keymap-set c-mode-base-map "C-b" #'my/indent-backward-char)
-  (keymap-set c-mode-base-map "C-d" #'my/indent-delete-forward)
-  (keymap-set c-mode-base-map "C-h" #'my/indent-delete-backward))
-
-(with-eval-after-load 'c-ts-mode
-  (keymap-set c++-ts-mode-map "C-f" #'my/indent-forward-char)
-  (keymap-set c++-ts-mode-map "C-b" #'my/indent-backward-char)
-  (keymap-set c++-ts-mode-map "C-d" #'my/indent-delete-forward)
-  (keymap-set c++-ts-mode-map "C-h" #'my/indent-delete-backward)
-  (keymap-set c++-ts-mode-map "C-M-i" #'company-complete))
-
-(with-eval-after-load 'csharp-mode
-  (keymap-set csharp-ts-mode-map "C-M-i" #'company-complete))
-
-;;; Customize
-(setq custom-file (locate-user-emacs-file "custom.el"))
-(load custom-file 'noerror 'nomessage)
-
 ;;; Undo and redo
 (use-package undo-tree
   :ensure t
@@ -111,5 +70,53 @@
          (csharp-ts-mode . company-mode))
   :config
   (keymap-unset company-active-map "C-h"))
+
+;;; cc-mode
+(with-eval-after-load 'cc-mode
+  (keymap-set c-mode-base-map "C-f" #'my/indent-forward-char)
+  (keymap-set c-mode-base-map "C-b" #'my/indent-backward-char)
+  (keymap-set c-mode-base-map "C-d" #'my/indent-delete-forward)
+  (keymap-set c-mode-base-map "C-h" #'my/indent-delete-backward))
+
+;;; c-ts-mode
+(add-hook 'c++-ts-mode-hook
+          (lambda ()
+            (setq-local c-ts-mode-indent-offset 4)))
+
+(with-eval-after-load 'c-ts-mode
+  (keymap-set c++-ts-mode-map "C-f" #'my/indent-forward-char)
+  (keymap-set c++-ts-mode-map "C-b" #'my/indent-backward-char)
+  (keymap-set c++-ts-mode-map "C-d" #'my/indent-delete-forward)
+  (keymap-set c++-ts-mode-map "C-h" #'my/indent-delete-backward)
+  (keymap-set c++-ts-mode-map "C-M-i" #'company-complete))
+
+;;; csharp-mode
+(with-eval-after-load 'csharp-mode
+  (keymap-set csharp-ts-mode-map "C-f" #'my/indent-forward-char)
+  (keymap-set csharp-ts-mode-map "C-b" #'my/indent-backward-char)
+  (keymap-set csharp-ts-mode-map "C-d" #'my/indent-delete-forward)
+  (keymap-set csharp-ts-mode-map "C-h" #'my/indent-delete-backward)
+  (keymap-set csharp-ts-mode-map "C-M-i" #'company-complete))
+
+;;; Tree-sitter
+(when (treesit-available-p)
+  (require 'treesit)
+  ;; Emacs 30 checks both grammars when loading c-ts-mode.
+  (dolist (source '((c "https://github.com/tree-sitter/tree-sitter-c" "v0.24.2")
+                    (cpp "https://github.com/tree-sitter/tree-sitter-cpp" "v0.23.4")
+                    (c-sharp "https://github.com/tree-sitter/tree-sitter-c-sharp" "v0.24.0")))
+    (let ((language (car source)))
+      (add-to-list 'treesit-language-source-alist source)
+      (unless (treesit-language-available-p language)
+        (treesit-install-language-grammar language))))
+
+  (when (treesit-language-available-p 'cpp)
+    ;; Keep CC Mode's file detection and use Tree-sitter only for C++.
+    (add-to-list 'major-mode-remap-alist '(c-mode . nil))
+    (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . nil))
+    (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode)))
+
+  (when (treesit-language-available-p 'c-sharp)
+    (add-to-list 'major-mode-remap-alist '(csharp-mode . csharp-ts-mode))))
 
 ;;; init.el ends here
