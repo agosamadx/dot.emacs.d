@@ -1,6 +1,6 @@
 ;;; init.el --- Emacs configuration -*- lexical-binding: t; -*-
 
-;;; Settings
+;;; settings
 (setq inhibit-startup-screen t)
 (setq make-backup-files nil)
 (setq auto-save-default nil)
@@ -10,22 +10,26 @@
 (setq-default tab-width 4)
 (setq-default indent-tabs-mode nil)
 
-;;; Customize
+;;; customize
 (setq custom-file (locate-user-emacs-file "custom.el"))
 (load custom-file 'noerror 'nomessage)
 
-;;; Frame and line display
+;;; package
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+
+;;; frame and line display
 (when (display-graphic-p)
   (setf (alist-get 'width default-frame-alist) 180
         (alist-get 'height default-frame-alist) 50
         (alist-get 'tool-bar-lines default-frame-alist) 0
         (alist-get 'vertical-scroll-bars default-frame-alist) nil))
 
-;;; Language servers
+;;; language servers
 (add-hook 'c++-ts-mode-hook #'eglot-ensure)
 (add-hook 'csharp-ts-mode-hook #'eglot-ensure)
 
-;;; Whitespace display
+;;; whitespace display
 (require 'whitespace)
 (setq whitespace-style '(face trailing tabs spaces empty space-mark tab-mark)
       whitespace-display-mappings
@@ -45,12 +49,23 @@
 
 (global-whitespace-mode 1)
 
-;;; Key bindings
+;;; key bindings
 (load-file (locate-user-emacs-file "func.el"))
 
 (keymap-global-set "C-a" #'my/beginning-of-indented-line)
 (keymap-global-set "C-h" #'backward-delete-char)
 (keymap-global-set "C-x C-b" #'electric-buffer-list)
+
+;;; skk
+(use-package skk
+  :ensure ddskk
+  :defer t
+  :init
+  (setq default-input-method "japanese-skk")
+  :config
+  (setq-default skk-isearch-start-mode 'latin)
+  (add-hook 'isearch-mode-hook #'skk-isearch-mode-setup)
+  (add-hook 'isearch-mode-end-hook #'skk-isearch-mode-cleanup))
 
 ;;; Undo and redo
 (use-package undo-tree
@@ -63,7 +78,7 @@
   (keymap-set undo-tree-map "C-M-/" #'undo-tree-redo)
   (global-undo-tree-mode 1))
 
-;;; Completion
+;;; completion
 (use-package company
   :ensure t
   :hook ((c++-ts-mode . company-mode)
@@ -98,7 +113,7 @@
   (keymap-set csharp-ts-mode-map "C-h" #'my/indent-delete-backward)
   (keymap-set csharp-ts-mode-map "C-M-i" #'company-complete))
 
-;;; Tree-sitter
+;;; tree-sitter
 (when (treesit-available-p)
   (require 'treesit)
   ;; Emacs 30 checks both grammars when loading c-ts-mode.
